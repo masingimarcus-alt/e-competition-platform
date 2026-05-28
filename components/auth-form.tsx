@@ -9,6 +9,40 @@ import { authClient } from '@/lib/auth-client'
 import { Mail, Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+// Map Better Auth error codes to user-friendly messages
+const ERROR_MESSAGES: Record<string, string> = {
+  USER_ALREADY_EXISTS: 'An account with this email already exists.',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'An account with this email already exists. Please use a different email.',
+  EMAIL_ALREADY_IN_USE: 'This email is already in use. Try signing in instead.',
+  INVALID_EMAIL: 'Please enter a valid email address.',
+  INVALID_PASSWORD: 'Password must be at least 8 characters.',
+  PASSWORD_TOO_SHORT: 'Password must be at least 8 characters.',
+  PASSWORD_TOO_LONG: 'Password is too long. Please use fewer than 128 characters.',
+  INVALID_EMAIL_OR_PASSWORD: 'Incorrect email or password.',
+  USER_NOT_FOUND: 'No account found with this email.',
+  EMAIL_NOT_VERIFIED: 'Please verify your email before signing in.',
+  RATE_LIMIT_EXCEEDED: 'Too many attempts. Please wait a moment and try again.',
+  EMAIL_PASSWORD_SIGN_UP_DISABLED: 'Sign-up is currently disabled.',
+}
+
+function humanizeError(error: { code?: string; message?: string; status?: number } | null): string {
+  if (!error) return 'Something went wrong. Please try again.'
+  // Code-based lookup first (most reliable)
+  if (error.code && ERROR_MESSAGES[error.code]) return ERROR_MESSAGES[error.code]
+  // message-based lookup (Better Auth sometimes sends the code as the message)
+  if (error.message && ERROR_MESSAGES[error.message]) return ERROR_MESSAGES[error.message]
+  // If message is a readable sentence, use it
+  if (error.message && error.message.length < 150 && !error.message.match(/^[A-Z_]+$/)) {
+    return error.message
+  }
+  // HTTP status fallbacks
+  if (error.status === 422 || error.status === 409) return 'An account with this email already exists.'
+  if (error.status === 401) return 'Incorrect email or password.'
+  if (error.status === 429) return 'Too many attempts. Please wait a moment and try again.'
+  if (error.status && error.status >= 500) return 'A server error occurred. Please try again shortly.'
+  return 'Something went wrong. Please try again.'
+}
+
 export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const router = useRouter()
   const [name, setName] = useState('')
@@ -23,21 +57,39 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    setLoading(true)
 
-    const { error } = isSignUp
-      ? await authClient.signUp.email({ email, password, name })
-      : await authClient.signIn.email({ email, password })
-
-    setLoading(false)
-
-    if (error) {
-      setError(error.message ?? 'Something went wrong')
+    // Client-side validation before making a request
+    if (isSignUp && name.trim().length < 2) {
+      setError('Username must be at least 2 characters.')
+      return
+    }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters.')
       return
     }
 
-    router.push('/')
-    router.refresh()
+    setLoading(true)
+
+    try {
+      const result = isSignUp
+        ? await authClient.signUp.email({ email, password, name: name.trim() })
+        : await authClient.signIn.email({ email, password })
+
+      setLoading(false)
+
+      if (result.error) {
+        setError(humanizeError(result.error))
+        return
+      }
+
+      router.push('/')
+      router.refresh()
+    } catch (err: unknown) {
+      setLoading(false)
+      const message =
+        err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.'
+      setError(message.length < 150 ? message : 'An unexpected error occurred. Please try again.')
+    }
   }
 
   return (
@@ -82,7 +134,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
                 type="text"
                 placeholder="Username"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => { setName(e.target.value); setError(null) }}
                 required
                 autoComplete="name"
                 className="w-full glass rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-muted-foreground focus:outline-none border border-transparent focus:border-[var(--blue)]/50 transition-colors"
@@ -96,7 +148,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               type="email"
               placeholder="Email address"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setError(null) }}
               required
               autoComplete="email"
               className="w-full glass rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder:text-muted-foreground focus:outline-none border border-transparent focus:border-[var(--blue)]/50 transition-colors"
@@ -109,7 +161,7 @@ export function AuthForm({ mode }: { mode: 'sign-in' | 'sign-up' }) {
               type={showPassword ? 'text' : 'password'}
               placeholder="Password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => { setPassword(e.target.value); setError(null) }}
               required
               minLength={8}
               autoComplete={isSignUp ? 'new-password' : 'current-password'}
