@@ -103,7 +103,7 @@ export function UserHeader() {
           <div className="text-right">
             <span className="text-xs text-muted-foreground">XP</span>
             <div className="text-sm font-bold text-white">
-              <AnimatedCounter target={currentUser.xp} /> / {currentUser.xpNext.toLocaleString()}
+              <AnimatedCounter target={currentUser.xp} /> / {currentUser.xpNext.toLocaleString('en-US')}
             </div>
           </div>
         </div>
@@ -118,7 +118,7 @@ export function UserHeader() {
         </div>
         <div className="flex justify-between mt-1">
           <span className="text-[10px] text-muted-foreground">{xpPercent.toFixed(0)}% to next level</span>
-          <span className="text-[10px] text-muted-foreground">{(currentUser.xpNext - currentUser.xp).toLocaleString()} XP needed</span>
+          <span className="text-[10px] text-muted-foreground">{(currentUser.xpNext - currentUser.xp).toLocaleString('en-US')} XP needed</span>
         </div>
       </motion.div>
     </div>

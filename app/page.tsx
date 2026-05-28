@@ -82,8 +82,8 @@ export default function HomePage() {
             </div>
             <div className="mt-4">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] text-muted-foreground">{currentUser.xp.toLocaleString()} XP</span>
-                <span className="text-[10px] text-muted-foreground">Next: {currentUser.xpNext.toLocaleString()}</span>
+                <span className="text-[10px] text-muted-foreground">{currentUser.xp.toLocaleString('en-US')} XP</span>
+                <span className="text-[10px] text-muted-foreground">Next: {currentUser.xpNext.toLocaleString('en-US')}</span>
               </div>
               <div className="h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
                 <motion.div
@@ -253,7 +253,7 @@ export default function HomePage() {
                     <p className="text-xs font-semibold text-white truncate">{item.name}</p>
                     <p className="text-[10px] text-muted-foreground">{item.condition}</p>
                     <div className="mt-2 flex items-baseline gap-1">
-                      <span className="text-sm font-bold text-[var(--blue)]">{item.price.toLocaleString()}</span>
+                      <span className="text-sm font-bold text-[var(--blue)]">{item.price.toLocaleString('en-US')}</span>
                       <span className="text-[10px] text-muted-foreground">TL</span>
                     </div>
                   </div>

@@ -128,7 +128,7 @@ export default function OrderDetailPage() {
           </div>
           <div className="glass rounded-2xl p-4">
             <p className="text-[10px] text-muted-foreground mb-1">Total Paid</p>
-            <p className="text-xl font-black text-white">{order.price.toLocaleString()}</p>
+            <p className="text-xl font-black text-white">{order.price.toLocaleString('en-US')}</p>
             <p className="text-[10px] text-muted-foreground">{order.currency}</p>
           </div>
         </div>

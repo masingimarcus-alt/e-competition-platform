@@ -186,7 +186,7 @@ export default function TournamentDetailPage({ params }: { params: Promise<{ id:
                     <p className="text-xs font-bold text-white truncate">{p.username}</p>
                     <p className="text-[10px] text-muted-foreground">Lv.{p.level} · {p.country}</p>
                   </div>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--blue-dim)] text-[var(--blue)] font-semibold">{p.points.toLocaleString()} pts</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--blue-dim)] text-[var(--blue)] font-semibold">{p.points.toLocaleString('en-US')} pts</span>
                 </div>
               ))}
             </div>

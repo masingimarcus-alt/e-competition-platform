@@ -72,7 +72,7 @@ function ProductModal({ item, onClose }: { item: Item; onClose: () => void }) {
         <div className="flex items-center gap-3">
           <div className="flex-1">
             <p className="text-[10px] text-muted-foreground">Price</p>
-            <p className="text-2xl font-black text-white">{item.price.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">{item.currency}</span></p>
+            <p className="text-2xl font-black text-white">{item.price.toLocaleString('en-US')} <span className="text-sm font-normal text-muted-foreground">{item.currency}</span></p>
           </div>
           <motion.button
             whileTap={{ scale: 0.95 }}
@@ -390,7 +390,7 @@ export default function MarketplacePage() {
                         <span className="text-[10px] text-muted-foreground">{item.seller.rating}</span>
                         {item.verified && <BadgeCheck size={10} className="text-[var(--blue)] ml-0.5" />}
                       </div>
-                      <p className="text-sm font-black text-white">{item.price.toLocaleString()}<span className="text-[10px] font-normal text-muted-foreground ml-1">{item.currency}</span></p>
+                      <p className="text-sm font-black text-white">{item.price.toLocaleString('en-US')}<span className="text-[10px] font-normal text-muted-foreground ml-1">{item.currency}</span></p>
                     </div>
                   </motion.div>
                 ))}

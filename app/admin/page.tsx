@@ -340,7 +340,7 @@ export default function AdminPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-bold text-white truncate">{item.name}</p>
-                          <p className="text-xs text-muted-foreground">{item.condition} · {item.price.toLocaleString()} {item.currency}</p>
+                          <p className="text-xs text-muted-foreground">{item.condition} · {item.price.toLocaleString('en-US')} {item.currency}</p>
                           <p className="text-[10px] text-muted-foreground">Seller: {item.seller.username}</p>
                         </div>
                       </div>

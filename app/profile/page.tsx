@@ -78,7 +78,7 @@ export default function ProfilePage() {
         <div className="glass rounded-2xl p-4 mb-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-white">Level {currentUser.level}</span>
-            <span className="text-xs text-muted-foreground">{currentUser.xp.toLocaleString()} / {currentUser.xpNext.toLocaleString()} XP</span>
+            <span className="text-xs text-muted-foreground">{currentUser.xp.toLocaleString('en-US')} / {currentUser.xpNext.toLocaleString('en-US')} XP</span>
           </div>
           <div className="h-2 rounded-full bg-[var(--surface-3)] overflow-hidden">
             <motion.div
