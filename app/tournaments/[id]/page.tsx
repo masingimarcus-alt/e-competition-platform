@@ -5,7 +5,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Users, Zap, Calendar, Shield, List, Trophy, Clock, CheckCircle2 } from 'lucide-react'
+import { ArrowLeft, Users, Zap, Calendar, Shield, List, Trophy, Clock, CheckCircle2, QrCode } from 'lucide-react'
 import { PageShell } from '@/components/page-shell'
 import { tournaments, leaderboard } from '@/lib/data'
 import { cn } from '@/lib/utils'
@@ -213,21 +213,42 @@ export default function TournamentDetailPage({ params }: { params: Promise<{ id:
 
       {/* Join CTA */}
       <div className="fixed bottom-0 left-0 right-0 p-4 glass border-t border-[var(--glass-border)]">
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          onClick={() => setJoined(!joined)}
-          disabled={slotsLeft === 0}
-          className={cn(
-            'w-full py-4 rounded-2xl font-bold text-sm transition-all',
-            joined
-              ? 'bg-[var(--surface-3)] text-muted-foreground'
-              : slotsLeft === 0
+        {joined ? (
+          <div className="space-y-2">
+            <div className="flex gap-2">
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                onClick={() => setJoined(false)}
+                className="flex-1 py-4 rounded-2xl bg-[var(--surface-3)] text-muted-foreground font-bold text-sm"
+              >
+                Withdraw
+              </motion.button>
+              <Link href={`/qr?type=tournament&id=${tournament.id}`} className="flex-1">
+                <motion.div
+                  whileTap={{ scale: 0.97 }}
+                  className="w-full py-4 rounded-2xl bg-[var(--blue-dim)] border border-[var(--blue)]/40 text-[var(--blue)] font-bold text-sm flex items-center justify-center gap-2"
+                >
+                  <QrCode size={16} />
+                  Share Invite
+                </motion.div>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={() => setJoined(true)}
+            disabled={slotsLeft === 0}
+            className={cn(
+              'w-full py-4 rounded-2xl font-bold text-sm transition-all',
+              slotsLeft === 0
                 ? 'bg-[var(--surface-3)] text-muted-foreground cursor-not-allowed'
                 : 'bg-[var(--blue)] text-[#050505] glow-blue'
-          )}
-        >
-          {joined ? 'Registered — Tap to withdraw' : slotsLeft === 0 ? 'Tournament Full' : `Join Tournament · ${tournament.entryFee}`}
-        </motion.button>
+            )}
+          >
+            {slotsLeft === 0 ? 'Tournament Full' : `Join Tournament · ${tournament.entryFee}`}
+          </motion.button>
+        )}
       </div>
     </div>
   )

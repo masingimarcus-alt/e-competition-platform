@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, BarChart2, Trophy, Users, ShoppingBag, Plus, Edit2, Trash2, CheckCircle2, XCircle, Eye, Shield } from 'lucide-react'
+import { ArrowLeft, BarChart2, Trophy, Users, ShoppingBag, Plus, Edit2, Trash2, CheckCircle2, XCircle, Eye, Shield, QrCode } from 'lucide-react'
 import { tournaments, leaderboard, marketplaceItems } from '@/lib/data'
 import { AnimatedCounter } from '@/components/animated-counter'
 import { cn } from '@/lib/utils'
@@ -86,6 +86,33 @@ export default function AdminPage() {
                       </p>
                     </div>
                   ))}
+                </div>
+
+                {/* QR check-in management */}
+                <div className="glass rounded-2xl p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-bold text-white">QR Check-in</h3>
+                    <QrCode size={15} className="text-[var(--blue)]" />
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-3">Generate check-in QR codes for active tournaments</p>
+                  <div className="space-y-2">
+                    {tournaments.filter((t) => t.status === 'live' || t.status === 'upcoming').map((t) => (
+                      <div key={t.id} className="flex items-center gap-3 p-2 rounded-xl bg-[var(--surface-2)]">
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-white truncate">{t.name}</p>
+                          <p className="text-[10px] text-muted-foreground">{t.registeredPlayers} players registered</p>
+                        </div>
+                        <Link href={`/qr?type=checkin&tournament=${t.id}`}>
+                          <motion.div
+                            whileTap={{ scale: 0.9 }}
+                            className="w-9 h-9 rounded-xl bg-[var(--blue-dim)] border border-[var(--blue)]/30 flex items-center justify-center shrink-0"
+                          >
+                            <QrCode size={14} className="text-[var(--blue)]" />
+                          </motion.div>
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
                 {/* Recent activity */}

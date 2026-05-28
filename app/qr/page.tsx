@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { QRCodeSVG } from 'qrcode.react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, Copy, Share2, Download, CheckCircle2, Trophy, User, Ticket, QrCode, Sparkles } from 'lucide-react'
@@ -18,6 +19,7 @@ const qrTypes: { id: QRType; label: string; icon: typeof User; description: stri
 ]
 
 export default function QRCodePage() {
+  const router = useRouter()
   const [activeType, setActiveType] = useState<QRType>('profile')
   const [selectedTournament, setSelectedTournament] = useState(tournaments[0].id)
   const [copied, setCopied] = useState(false)
@@ -107,11 +109,9 @@ export default function QRCodePage() {
       {/* Header */}
       <div className="px-4 pt-14 pb-4">
         <div className="flex items-center gap-3 mb-5">
-          <Link href="/">
-            <motion.div whileTap={{ scale: 0.9 }} className="w-10 h-10 rounded-xl glass flex items-center justify-center">
+          <motion.div whileTap={{ scale: 0.9 }} onClick={() => router.back()} className="w-10 h-10 rounded-xl glass flex items-center justify-center cursor-pointer">
               <ArrowLeft size={18} className="text-white" />
             </motion.div>
-          </Link>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-black text-white">QR Code</h1>
