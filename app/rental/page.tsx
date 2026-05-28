@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Clock, Calendar, CheckCircle2, XCircle, Calculator, Minus, Plus, MapPin, Truck, Store, Loader2 } from 'lucide-react'
 import { PageShell } from '@/components/page-shell'
 import { getRentalConsoles } from '@/app/actions/rentals'
-import { cn } from '@/lib/utils'
+import { cn, formatNumber } from '@/lib/utils'
 
 type Console = {
   id: string
@@ -58,9 +58,9 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
               { label: 'Console',   value: `${c.name} — ${c.model}` },
               { label: 'Duration',  value: `${hours} ${unit}` },
               { label: 'Option',    value: deliveryOption === 'pickup' ? 'Store pickup' : 'Home delivery' },
-              { label: 'Rental',    value: `${price.toLocaleString('en-US')} TL` },
-              { label: 'Deposit',   value: `${c.deposit.toLocaleString('en-US')} TL` },
-              { label: 'Total',     value: `${total.toLocaleString('en-US')} TL` },
+              { label: 'Rental',    value: `${ formatNumber(price) }} TL` },
+              { label: 'Deposit',   value: `${ formatNumber(c.deposit) }} TL` },
+              { label: 'Total',     value: `${ formatNumber(total) }} TL` },
             ].map(({ label, value }) => (
               <div key={label} className="flex justify-between">
                 <span className="text-xs text-muted-foreground">{label}</span>
@@ -142,11 +142,11 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
         <div className="glass rounded-xl p-4 mb-4 space-y-2">
           <div className="flex justify-between">
             <span className="text-xs text-muted-foreground">Rental ({hours} {unit})</span>
-            <span className="text-xs font-semibold text-white">{price.toLocaleString('en-US')} TL</span>
+            <span className="text-xs font-semibold text-white">{ formatNumber(price) }} TL</span>
           </div>
           <div className="flex justify-between">
             <span className="text-xs text-muted-foreground">Deposit (refundable)</span>
-            <span className="text-xs font-semibold text-white">{c.deposit.toLocaleString('en-US')} TL</span>
+            <span className="text-xs font-semibold text-white">{ formatNumber(c.deposit) }} TL</span>
           </div>
           {deliveryOption === 'delivery' && (
             <div className="flex justify-between">
@@ -157,7 +157,7 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
           <div className="h-px bg-[var(--glass-border)]" />
           <div className="flex justify-between">
             <span className="text-sm font-bold text-white">Total</span>
-            <span className="text-sm font-black text-[var(--blue)]">{total.toLocaleString('en-US')} TL</span>
+            <span className="text-sm font-black text-[var(--blue)]">{ formatNumber(total) }} TL</span>
           </div>
         </div>
 
@@ -296,21 +296,21 @@ export default function RentalPage() {
                           <Clock size={12} className="text-[var(--blue)]" />
                           <span className="text-[10px] text-muted-foreground">Per Hour</span>
                         </div>
-                        <p className="text-sm font-black text-white">{c.pricePerHour.toLocaleString('en-US')} <span className="text-[10px] font-normal text-muted-foreground">TL</span></p>
+                        <p className="text-sm font-black text-white">{ formatNumber(c.pricePerHour) }} <span className="text-[10px] font-normal text-muted-foreground">TL</span></p>
                       </div>
                       <div className="glass rounded-xl p-3">
                         <div className="flex items-center gap-1.5 mb-1">
                           <Calendar size={12} className="text-[var(--blue)]" />
                           <span className="text-[10px] text-muted-foreground">Per Day</span>
                         </div>
-                        <p className="text-sm font-black text-white">{c.pricePerDay.toLocaleString('en-US')} <span className="text-[10px] font-normal text-muted-foreground">TL</span></p>
+                        <p className="text-sm font-black text-white">{ formatNumber(c.pricePerDay) }} <span className="text-[10px] font-normal text-muted-foreground">TL</span></p>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-1.5">
                         <Calculator size={12} className="text-muted-foreground" />
-                        <span className="text-[11px] text-muted-foreground">Deposit: {c.deposit.toLocaleString('en-US')} TL (refundable)</span>
+                        <span className="text-[11px] text-muted-foreground">Deposit: { formatNumber(c.deposit) }} TL (refundable)</span>
                       </div>
                     </div>
 

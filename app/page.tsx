@@ -9,7 +9,7 @@ import { PageShell } from '@/components/page-shell'
 import { LogoHeader } from '@/components/logo-header'
 import { tournaments, marketplaceItems, currentUser } from '@/lib/data'
 import { getRentalConsoles } from '@/app/actions/rentals'
-import { cn } from '@/lib/utils'
+import { cn, formatNumber } from '@/lib/utils'
 
 type RentalConsole = {
   id: string
@@ -82,8 +82,8 @@ export default function HomePage() {
             </div>
             <div className="mt-4">
               <div className="flex items-center justify-between mb-1.5">
-                <span className="text-[10px] text-muted-foreground">{currentUser.xp.toLocaleString('en-US')} XP</span>
-                <span className="text-[10px] text-muted-foreground">Next: {currentUser.xpNext.toLocaleString('en-US')}</span>
+                <span className="text-[10px] text-muted-foreground">{formatNumber(currentUser.xp)} XP</span>
+                <span className="text-[10px] text-muted-foreground">Next: {formatNumber(currentUser.xpNext)}</span>
               </div>
               <div className="h-1.5 rounded-full bg-[var(--surface-3)] overflow-hidden">
                 <motion.div
@@ -253,7 +253,7 @@ export default function HomePage() {
                     <p className="text-xs font-semibold text-white truncate">{item.name}</p>
                     <p className="text-[10px] text-muted-foreground">{item.condition}</p>
                     <div className="mt-2 flex items-baseline gap-1">
-                      <span className="text-sm font-bold text-[var(--blue)]">{item.price.toLocaleString('en-US')}</span>
+                      <span className="text-sm font-bold text-[var(--blue)]">{formatNumber(item.price)}</span>
                       <span className="text-[10px] text-muted-foreground">TL</span>
                     </div>
                   </div>

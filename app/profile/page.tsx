@@ -8,7 +8,7 @@ import { MapPin, QrCode, Edit2, Trophy, Swords, TrendingUp, Star, Shield, Flame,
 import { PageShell } from '@/components/page-shell'
 import { currentUser, matchHistory, achievements } from '@/lib/data'
 import { AnimatedCounter } from '@/components/animated-counter'
-import { cn } from '@/lib/utils'
+import { cn, formatNumber } from '@/lib/utils'
 
 const tabs = ['Stats', 'History', 'Trophies']
 
@@ -78,7 +78,7 @@ export default function ProfilePage() {
         <div className="glass rounded-2xl p-4 mb-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-white">Level {currentUser.level}</span>
-            <span className="text-xs text-muted-foreground">{currentUser.xp.toLocaleString('en-US')} / {currentUser.xpNext.toLocaleString('en-US')} XP</span>
+            <span className="text-xs text-muted-foreground">{ formatNumber(currentUser.xp) }} / { formatNumber(currentUser.xpNext) }} XP</span>
           </div>
           <div className="h-2 rounded-full bg-[var(--surface-3)] overflow-hidden">
             <motion.div

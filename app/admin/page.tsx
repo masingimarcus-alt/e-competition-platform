@@ -8,7 +8,7 @@ import { ArrowLeft, BarChart2, Trophy, Users, ShoppingBag, Plus, Edit2, Trash2, 
 import { tournaments, leaderboard, marketplaceItems } from '@/lib/data'
 import { AnimatedCounter } from '@/components/animated-counter'
 import { getRentalConsoles, toggleConsoleAvailability, deleteRentalConsole } from '@/app/actions/rentals'
-import { cn } from '@/lib/utils'
+import { cn, formatNumber } from '@/lib/utils'
 
 const sections = ['Overview', 'Rentals', 'Tournaments', 'Players', 'Listings']
 
@@ -340,7 +340,7 @@ export default function AdminPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-bold text-white truncate">{item.name}</p>
-                          <p className="text-xs text-muted-foreground">{item.condition} · {item.price.toLocaleString('en-US')} {item.currency}</p>
+                          <p className="text-xs text-muted-foreground">{item.condition} · { formatNumber(item.price) }} {item.currency}</p>
                           <p className="text-[10px] text-muted-foreground">Seller: {item.seller.username}</p>
                         </div>
                       </div>

@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { Trophy, TrendingUp, TrendingDown, Minus, Crown } from 'lucide-react'
 import { PageShell } from '@/components/page-shell'
 import { leaderboard } from '@/lib/data'
-import { cn } from '@/lib/utils'
+import { cn, formatNumber } from '@/lib/utils'
 
 const trophyColors = [
   { text: 'text-[var(--gold)]',   bg: 'bg-amber-400/15',  border: 'border-amber-400/30',  glow: 'shadow-amber-400/20' },
@@ -47,7 +47,7 @@ export default function LeaderboardPage() {
               <span className="text-xs font-black text-slate-300">2</span>
             </div>
             <p className="text-xs font-bold text-white truncate">{top3[1].username}</p>
-            <p className={`text-sm font-black mt-1 ${trophyColors[1].text}`}>{top3[1].points.toLocaleString('en-US')}</p>
+            <p className={`text-sm font-black mt-1 ${trophyColors[1].text}`}>{top3[1].points)}</p>
             <p className="text-[10px] text-muted-foreground">{top3[1].wins} wins</p>
           </motion.div>
 
@@ -66,7 +66,7 @@ export default function LeaderboardPage() {
               <span className="text-xs font-black text-amber-300">1</span>
             </div>
             <p className="text-xs font-bold text-white truncate">{top3[0].username}</p>
-            <p className={`text-base font-black mt-1 ${trophyColors[0].text}`}>{top3[0].points.toLocaleString('en-US')}</p>
+            <p className={`text-base font-black mt-1 ${trophyColors[0].text}`}>{top3[0].points)}</p>
             <p className="text-[10px] text-muted-foreground">{top3[0].wins} wins</p>
           </motion.div>
 
@@ -84,7 +84,7 @@ export default function LeaderboardPage() {
               <span className="text-xs font-black text-orange-400">3</span>
             </div>
             <p className="text-xs font-bold text-white truncate">{top3[2].username}</p>
-            <p className={`text-sm font-black mt-1 ${trophyColors[2].text}`}>{top3[2].points.toLocaleString('en-US')}</p>
+            <p className={`text-sm font-black mt-1 ${trophyColors[2].text}`}>{top3[2].points)}</p>
             <p className="text-[10px] text-muted-foreground">{top3[2].wins} wins</p>
           </motion.div>
         </div>
@@ -127,7 +127,7 @@ export default function LeaderboardPage() {
               <div className="flex items-center gap-2">
                 <TrendIcon size={13} className={trendColor} />
                 <div className="text-right">
-                  <p className="text-sm font-black text-white">{player.points.toLocaleString('en-US')}</p>
+                  <p className="text-sm font-black text-white">{ formatNumber(player.points) }}</p>
                   <p className="text-[10px] text-muted-foreground">pts</p>
                 </div>
               </div>
