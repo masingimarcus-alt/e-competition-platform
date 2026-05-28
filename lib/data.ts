@@ -284,18 +284,33 @@ export const repairCategories = [
 ]
 
 export const repairRequests = [
-  { id: 'rr1', device: 'PlayStation 5', issue: 'HDMI Port Repair', status: 'in-progress', submitted: '2025-06-08', estimated: '2025-06-12', technician: 'Karim B.', pickupOption: 'drop-off' },
-  { id: 'rr2', device: 'DualSense Controller', issue: 'Stick Drift Fix', status: 'completed', submitted: '2025-05-28', estimated: '2025-05-30', technician: 'Youcef A.', pickupOption: 'pickup' },
+  { id: 'rr1', device: 'PlayStation 5', issue: 'HDMI Port Repair', status: 'in-progress', submitted: '2025-06-08', estimated: '2025-06-12', technician: 'Karim B.' },
+  { id: 'rr2', device: 'DualSense Controller', issue: 'Stick Drift Fix', status: 'completed', submitted: '2025-05-28', estimated: '2025-05-30', technician: 'Youcef A.' },
 ]
 
 export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
 export type OrderType = 'buy' | 'rent' | 'repair'
 
-export const orders = [
+export interface Order {
+  id: string
+  type: OrderType
+  status: OrderStatus
+  date: string
+  productName: string
+  productImage: string
+  price: number
+  currency: string
+  seller: { name: string; phone: string; verified: boolean }
+  address: { street: string; city: string; wilaya: string; zip: string }
+  mapLat: number
+  mapLng: number
+}
+
+export const orders: Order[] = [
   {
     id: 'ord-001',
-    type: 'buy' as OrderType,
-    status: 'delivered' as OrderStatus,
+    type: 'buy',
+    status: 'delivered',
     date: '2025-06-10',
     productName: 'PlayStation 5 Disc Edition',
     productImage: '/images/ps5-console.png',
@@ -308,8 +323,8 @@ export const orders = [
   },
   {
     id: 'ord-002',
-    type: 'rent' as OrderType,
-    status: 'processing' as OrderStatus,
+    type: 'rent',
+    status: 'processing',
     date: '2025-06-13',
     productName: 'Xbox Series X — 2-Day Rental',
     productImage: '/images/xbox-series-x.png',
@@ -322,8 +337,8 @@ export const orders = [
   },
   {
     id: 'ord-003',
-    type: 'repair' as OrderType,
-    status: 'pending' as OrderStatus,
+    type: 'repair',
+    status: 'pending',
     date: '2025-06-14',
     productName: 'PS5 — HDMI Port Repair',
     productImage: '/images/ps5-console.png',
