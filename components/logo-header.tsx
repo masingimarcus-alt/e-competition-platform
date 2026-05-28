@@ -2,10 +2,21 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { Bell, Settings } from 'lucide-react'
+import { Bell, Settings, LogOut, UserCircle2, LogIn } from 'lucide-react'
+import { useSession, signOut } from '@/lib/auth-client'
 
 export function LogoHeader() {
+  const { data: session, isPending } = useSession()
+  const router = useRouter()
+
+  const handleSignOut = async () => {
+    await signOut()
+    router.push('/sign-in')
+    router.refresh()
+  }
+
   return (
     <div className="px-4 pt-12 pb-4">
       <div className="flex items-center justify-between">
@@ -26,21 +37,66 @@ export function LogoHeader() {
 
         {/* Actions */}
         <div className="flex items-center gap-2">
-          <motion.button
-            whileTap={{ scale: 0.9 }}
-            className="w-9 h-9 rounded-xl glass flex items-center justify-center relative"
-          >
-            <Bell size={18} className="text-muted-foreground" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--blue)] pulse-dot" />
-          </motion.button>
-          <Link href="/admin">
+          {/* Notification bell — always visible when logged in */}
+          {session?.user && (
             <motion.button
               whileTap={{ scale: 0.9 }}
-              className="w-9 h-9 rounded-xl glass flex items-center justify-center"
+              className="w-9 h-9 rounded-xl glass flex items-center justify-center relative"
             >
-              <Settings size={18} className="text-muted-foreground" />
+              <Bell size={18} className="text-muted-foreground" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--blue)] pulse-dot" />
             </motion.button>
-          </Link>
+          )}
+
+          {isPending ? (
+            /* Skeleton placeholder while session loads */
+            <div className="w-9 h-9 rounded-xl glass animate-pulse" />
+          ) : session?.user ? (
+            <>
+              {/* Admin settings */}
+              <Link href="/admin">
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  className="w-9 h-9 rounded-xl glass flex items-center justify-center"
+                  aria-label="Admin settings"
+                >
+                  <Settings size={18} className="text-muted-foreground" />
+                </motion.button>
+              </Link>
+
+              {/* Profile */}
+              <Link href="/profile">
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
+                  className="w-9 h-9 rounded-xl glass flex items-center justify-center"
+                  aria-label="Profile"
+                >
+                  <UserCircle2 size={18} className="text-[var(--blue)]" />
+                </motion.button>
+              </Link>
+
+              {/* Sign Out */}
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                onClick={handleSignOut}
+                className="w-9 h-9 rounded-xl bg-red-400/10 border border-red-400/20 flex items-center justify-center"
+                aria-label="Sign out"
+              >
+                <LogOut size={16} className="text-red-400" />
+              </motion.button>
+            </>
+          ) : (
+            /* Not logged in */
+            <Link href="/sign-in">
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                className="flex items-center gap-1.5 px-3 h-9 rounded-xl bg-[var(--blue)] text-[#050505] text-xs font-bold"
+              >
+                <LogIn size={14} />
+                Sign In
+              </motion.button>
+            </Link>
+          )}
         </div>
       </div>
     </div>
