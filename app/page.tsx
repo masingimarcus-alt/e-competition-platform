@@ -122,12 +122,14 @@ export default function HomePage() {
                 <Link href="/rental">
                   <div className="glass rounded-2xl p-3 border border-[var(--glass-border)] hover:border-[var(--blue)]/30 transition-colors">
                     <div className="relative h-24 mb-2 rounded-xl overflow-hidden bg-[var(--surface-2)]">
-                      <Image
-                        src={console.image}
-                        alt={console.name}
-                        fill
-                        className="object-contain p-2"
-                      />
+                      {console.image && (
+                        <Image
+                          src={console.image}
+                          alt={console.name}
+                          fill
+                          className="object-contain p-2"
+                        />
+                      )}
                       <div className="absolute top-1 right-1 px-1.5 py-0.5 rounded-md bg-green-500/20 border border-green-500/40">
                         <span className="text-[9px] font-bold text-green-400">AVAILABLE</span>
                       </div>
