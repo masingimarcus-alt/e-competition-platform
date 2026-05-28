@@ -11,7 +11,7 @@ import { PageShell } from '@/components/page-shell'
 import { orders } from '@/lib/data'
 import { cn } from '@/lib/utils'
 
-const orderStatusCfg = {
+const orderStatusCfg: Record<string, { label: string; color: string; bg: string; icon: typeof Clock; step: number }> = {
   pending:    { label: 'Pending',    color: 'text-amber-400',      bg: 'bg-amber-400/10',      icon: Clock,        step: 0 },
   processing: { label: 'Processing', color: 'text-[var(--blue)]',  bg: 'bg-[var(--blue-dim)]', icon: Package,      step: 1 },
   shipped:    { label: 'Shipped',    color: 'text-purple-400',     bg: 'bg-purple-400/10',     icon: Truck,        step: 2 },
@@ -19,7 +19,7 @@ const orderStatusCfg = {
   cancelled:  { label: 'Cancelled',  color: 'text-red-400',        bg: 'bg-red-400/10',        icon: XCircle,      step: -1 },
 }
 
-const orderTypeCfg = {
+const orderTypeCfg: Record<string, { label: string; color: string; bg: string }> = {
   buy:    { label: 'Purchase', color: 'text-[var(--blue)]',  bg: 'bg-[var(--blue-dim)]' },
   rent:   { label: 'Rental',   color: 'text-purple-400',    bg: 'bg-purple-400/10'     },
   repair: { label: 'Repair',   color: 'text-amber-400',     bg: 'bg-amber-400/10'      },
@@ -58,7 +58,7 @@ export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
 
-  const order = orders.find((o) => o.id === id)
+  const order = orders.find((o: typeof orders[0]) => o.id === id)
 
   if (!order) {
     return (
@@ -71,8 +71,8 @@ export default function OrderDetailPage() {
     )
   }
 
-  const status = orderStatusCfg[order.status]
-  const type   = orderTypeCfg[order.type]
+  const status = orderStatusCfg[order.status] as typeof orderStatusCfg['pending']
+  const type   = orderTypeCfg[order.type] as typeof orderTypeCfg['buy']
   const StatusIcon = status.icon
   const currentStep = status.step
   const fullAddress = `${order.address.street}, ${order.address.city}, ${order.address.wilaya} ${order.address.zip}`

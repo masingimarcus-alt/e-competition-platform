@@ -284,6 +284,54 @@ export const repairCategories = [
 ]
 
 export const repairRequests = [
-  { id: 'rr1', device: 'PlayStation 5', issue: 'HDMI Port Repair', status: 'in-progress', submitted: '2025-06-08', estimated: '2025-06-12', technician: 'Karim B.' },
-  { id: 'rr2', device: 'DualSense Controller', issue: 'Stick Drift Fix', status: 'completed', submitted: '2025-05-28', estimated: '2025-05-30', technician: 'Youcef A.' },
+  { id: 'rr1', device: 'PlayStation 5', issue: 'HDMI Port Repair', status: 'in-progress', submitted: '2025-06-08', estimated: '2025-06-12', technician: 'Karim B.', pickupOption: 'drop-off' },
+  { id: 'rr2', device: 'DualSense Controller', issue: 'Stick Drift Fix', status: 'completed', submitted: '2025-05-28', estimated: '2025-05-30', technician: 'Youcef A.', pickupOption: 'pickup' },
+]
+
+export type OrderStatus = 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled'
+export type OrderType = 'buy' | 'rent' | 'repair'
+
+export const orders = [
+  {
+    id: 'ord-001',
+    type: 'buy' as OrderType,
+    status: 'delivered' as OrderStatus,
+    date: '2025-06-10',
+    productName: 'PlayStation 5 Disc Edition',
+    productImage: '/images/ps5-console.png',
+    price: 45000,
+    currency: 'DZD',
+    seller: { name: 'NightHawk_DZ', phone: '+213 555 123 456', verified: true },
+    address: { street: '12 Rue Didouche Mourad', city: 'Algiers', wilaya: 'Alger', zip: '16000' },
+    mapLat: 36.7538,
+    mapLng: 3.0588,
+  },
+  {
+    id: 'ord-002',
+    type: 'rent' as OrderType,
+    status: 'processing' as OrderStatus,
+    date: '2025-06-13',
+    productName: 'Xbox Series X — 2-Day Rental',
+    productImage: '/images/xbox-series-x.png',
+    price: 3600,
+    currency: 'DZD',
+    seller: { name: 'E-Competition Store', phone: '+213 555 987 654', verified: true },
+    address: { street: '45 Boulevard Khemisti', city: 'Algiers', wilaya: 'Alger', zip: '16001' },
+    mapLat: 36.7625,
+    mapLng: 3.0511,
+  },
+  {
+    id: 'ord-003',
+    type: 'repair' as OrderType,
+    status: 'pending' as OrderStatus,
+    date: '2025-06-14',
+    productName: 'PS5 — HDMI Port Repair',
+    productImage: '/images/ps5-console.png',
+    price: 2500,
+    currency: 'DZD',
+    seller: { name: 'E-Competition Repair', phone: '+213 555 111 222', verified: true },
+    address: { street: '8 Rue Larbi Ben Mhidi', city: 'Algiers', wilaya: 'Alger', zip: '16000' },
+    mapLat: 36.7517,
+    mapLng: 3.0564,
+  },
 ]
