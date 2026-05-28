@@ -1,26 +1,62 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useTransition } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, BarChart2, Trophy, Users, ShoppingBag, Plus, Edit2, Trash2, CheckCircle2, XCircle, Eye, Shield, QrCode, Gamepad2 } from 'lucide-react'
-import { tournaments, leaderboard, marketplaceItems, rentalConsoles } from '@/lib/data'
+import { ArrowLeft, BarChart2, Trophy, Users, ShoppingBag, Plus, Edit2, Trash2, CheckCircle2, XCircle, Eye, Shield, QrCode, Gamepad2, Loader2 } from 'lucide-react'
+import { tournaments, leaderboard, marketplaceItems } from '@/lib/data'
 import { AnimatedCounter } from '@/components/animated-counter'
+import { getRentalConsoles, toggleConsoleAvailability, deleteRentalConsole } from '@/app/actions/rentals'
 import { cn } from '@/lib/utils'
 
 const sections = ['Overview', 'Rentals', 'Tournaments', 'Players', 'Listings']
 
+type RentalConsole = {
+  id: string
+  name: string
+  model: string
+  condition: string
+  pricePerHour: number
+  pricePerDay: number
+  deposit: number
+  available: boolean | null
+  image: string | null
+  features: string[] | null
+}
+
 export default function AdminPage() {
   const [activeSection, setActiveSection] = useState('Overview')
   const [listingApprovals, setListingApprovals] = useState<Record<string, boolean | null>>({})
-  const [consoleAvailability, setConsoleAvailability] = useState<Record<string, boolean>>(
-    Object.fromEntries(rentalConsoles.map((c) => [c.id, c.available]))
-  )
+  const [consoles, setConsoles] = useState<RentalConsole[]>([])
+  const [loading, setLoading] = useState(true)
+  const [isPending, startTransition] = useTransition()
+
+  useEffect(() => {
+    getRentalConsoles().then((data) => {
+      setConsoles(data as RentalConsole[])
+      setLoading(false)
+    })
+  }, [])
 
   const approve = (id: string) => setListingApprovals((prev) => ({ ...prev, [id]: true }))
   const reject = (id: string) => setListingApprovals((prev) => ({ ...prev, [id]: false }))
-  const toggleAvailability = (id: string) => setConsoleAvailability((prev) => ({ ...prev, [id]: !prev[id] }))
+  
+  const handleToggleAvailability = (id: string, currentAvailable: boolean | null) => {
+    startTransition(async () => {
+      const newAvailable = !currentAvailable
+      await toggleConsoleAvailability(id, newAvailable)
+      setConsoles((prev) => prev.map((c) => c.id === id ? { ...c, available: newAvailable } : c))
+    })
+  }
+
+  const handleDelete = (id: string) => {
+    if (!confirm('Are you sure you want to delete this console?')) return
+    startTransition(async () => {
+      await deleteRentalConsole(id)
+      setConsoles((prev) => prev.filter((c) => c.id !== id))
+    })
+  }
 
   return (
     <div className="min-h-screen bg-[#050505] grid-pattern pb-10">
@@ -153,48 +189,63 @@ export default function AdminPage() {
                   Add Console
                 </motion.button>
 
-                {rentalConsoles.map((c) => {
-                  const isAvailable = consoleAvailability[c.id]
-                  return (
-                    <div key={c.id} className="glass rounded-2xl p-4">
-                      <div className="flex items-start gap-3">
-                        <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[var(--surface-2)]">
-                          <Image src={c.image} alt={c.name} fill className="object-contain p-1" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-white truncate">{c.name}</p>
-                          <p className="text-xs text-muted-foreground">{c.model} · {c.condition}</p>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className="text-xs font-bold text-[var(--blue)]">{c.pricePerHour} TL/hr</span>
-                            <span className="text-[10px] text-muted-foreground">|</span>
-                            <span className="text-xs font-bold text-[var(--blue)]">{c.pricePerDay} TL/day</span>
+                {loading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <Loader2 className="w-6 h-6 animate-spin text-[var(--blue)]" />
+                  </div>
+                ) : consoles.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground text-sm">
+                    No consoles added yet
+                  </div>
+                ) : (
+                  consoles.map((c) => {
+                    const isAvailable = c.available ?? false
+                    return (
+                      <div key={c.id} className="glass rounded-2xl p-4">
+                        <div className="flex items-start gap-3">
+                          <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[var(--surface-2)]">
+                            {c.image && <Image src={c.image} alt={c.name} fill className="object-contain p-1" />}
                           </div>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">Deposit: {c.deposit} TL</p>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-white truncate">{c.name}</p>
+                            <p className="text-xs text-muted-foreground">{c.model} · {c.condition}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className="text-xs font-bold text-[var(--blue)]">{c.pricePerHour} TL/hr</span>
+                              <span className="text-[10px] text-muted-foreground">|</span>
+                              <span className="text-xs font-bold text-[var(--blue)]">{c.pricePerDay} TL/day</span>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">Deposit: {c.deposit} TL</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[var(--glass-border)]">
+                          <motion.button
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => handleToggleAvailability(c.id, c.available)}
+                            disabled={isPending}
+                            className={`flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                              isAvailable
+                                ? 'bg-emerald-400/10 border border-emerald-400/30 text-emerald-400'
+                                : 'bg-red-400/10 border border-red-400/30 text-red-400'
+                            }`}
+                          >
+                            {isAvailable ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
+                            {isAvailable ? 'Available' : 'Unavailable'}
+                          </motion.button>
+                          <button className="w-10 py-2.5 rounded-xl bg-[var(--blue-dim)] border border-[var(--blue)]/20 flex items-center justify-center">
+                            <Edit2 size={13} className="text-[var(--blue)]" />
+                          </button>
+                          <button 
+                            onClick={() => handleDelete(c.id)}
+                            disabled={isPending}
+                            className="w-10 py-2.5 rounded-xl bg-red-400/10 border border-red-400/20 flex items-center justify-center"
+                          >
+                            <Trash2 size={13} className="text-red-400" />
+                          </button>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[var(--glass-border)]">
-                        <motion.button
-                          whileTap={{ scale: 0.95 }}
-                          onClick={() => toggleAvailability(c.id)}
-                          className={`flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                            isAvailable
-                              ? 'bg-emerald-400/10 border border-emerald-400/30 text-emerald-400'
-                              : 'bg-red-400/10 border border-red-400/30 text-red-400'
-                          }`}
-                        >
-                          {isAvailable ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
-                          {isAvailable ? '✅ Available' : '❌ Unavailable'}
-                        </motion.button>
-                        <button className="w-10 py-2.5 rounded-xl bg-[var(--blue-dim)] border border-[var(--blue)]/20 flex items-center justify-center">
-                          <Edit2 size={13} className="text-[var(--blue)]" />
-                        </button>
-                        <button className="w-10 py-2.5 rounded-xl bg-red-400/10 border border-red-400/20 flex items-center justify-center">
-                          <Trash2 size={13} className="text-red-400" />
-                        </button>
-                      </div>
-                    </div>
-                  )
-                })}
+                    )
+                  })
+                )}
               </div>
             )}
 

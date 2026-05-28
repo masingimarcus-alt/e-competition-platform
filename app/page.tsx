@@ -2,12 +2,27 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Gamepad2, Trophy, ShoppingBag, ChevronRight, Zap, Users, Star } from 'lucide-react'
+import { Gamepad2, Trophy, ShoppingBag, ChevronRight, Zap, Users, Star, Loader2 } from 'lucide-react'
 import { PageShell } from '@/components/page-shell'
 import { LogoHeader } from '@/components/logo-header'
-import { rentalConsoles, tournaments, marketplaceItems, currentUser } from '@/lib/data'
+import { tournaments, marketplaceItems, currentUser } from '@/lib/data'
+import { getRentalConsoles } from '@/app/actions/rentals'
 import { cn } from '@/lib/utils'
+
+type RentalConsole = {
+  id: string
+  name: string
+  model: string
+  condition: string
+  pricePerHour: number
+  pricePerDay: number
+  deposit: number
+  available: boolean | null
+  image: string | null
+  features: string[] | null
+}
 
 const statusColors: Record<string, string> = {
   live:     'bg-green-500',
@@ -21,7 +36,17 @@ const statusLabels: Record<string, string> = {
 }
 
 export default function HomePage() {
-  const availableConsoles  = rentalConsoles.filter((c) => c.available)
+  const [consoles, setConsoles] = useState<RentalConsole[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    getRentalConsoles().then((data) => {
+      setConsoles(data as RentalConsole[])
+      setLoading(false)
+    })
+  }, [])
+
+  const availableConsoles  = consoles.filter((c) => c.available)
   const activeCompetitions = tournaments.filter((t) => t.status === 'live' || t.status === 'upcoming').slice(0, 3)
   const featuredProducts   = marketplaceItems.slice(0, 4)
 

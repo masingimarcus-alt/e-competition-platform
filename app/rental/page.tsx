@@ -1,14 +1,25 @@
 'use client'
 
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Clock, Calendar, CheckCircle2, XCircle, Calculator, Minus, Plus, MapPin, Truck, Store } from 'lucide-react'
+import { Clock, Calendar, CheckCircle2, XCircle, Calculator, Minus, Plus, MapPin, Truck, Store, Loader2 } from 'lucide-react'
 import { PageShell } from '@/components/page-shell'
-import { rentalConsoles } from '@/lib/data'
+import { getRentalConsoles } from '@/app/actions/rentals'
 import { cn } from '@/lib/utils'
 
-type Console = typeof rentalConsoles[0]
+type Console = {
+  id: string
+  name: string
+  model: string
+  condition: string
+  pricePerHour: number
+  pricePerDay: number
+  deposit: number
+  available: boolean | null
+  image: string | null
+  features: string[] | null
+}
 
 function RentalModal({ console: c, onClose }: { console: Console; onClose: () => void }) {
   const [hours, setHours] = useState(2)
@@ -21,6 +32,7 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
   const price = unit === 'hours' ? c.pricePerHour * duration : c.pricePerDay * duration
   const deliveryFee = deliveryOption === 'delivery' ? 500 : 0
   const total = price + c.deposit + deliveryFee
+  const features = c.features || []
 
   if (booked) {
     return (
@@ -206,6 +218,15 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
 
 export default function RentalPage() {
   const [selectedConsole, setSelectedConsole] = useState<Console | null>(null)
+  const [consoles, setConsoles] = useState<Console[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    getRentalConsoles().then((data) => {
+      setConsoles(data as Console[])
+      setLoading(false)
+    })
+  }, [])
 
   return (
     <PageShell>
@@ -213,91 +234,105 @@ export default function RentalPage() {
         <h1 className="text-2xl font-black text-white mb-1">Console Rental</h1>
         <p className="text-xs text-muted-foreground mb-6">Rent premium gaming consoles by the hour or day</p>
 
-        <div className="space-y-5">
-          {rentalConsoles.map((c, i) => (
-            <motion.div
-              key={c.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-              className="glass rounded-3xl overflow-hidden card-hover"
-            >
-              {/* Console image */}
-              <div className="relative h-48 bg-[var(--surface-2)]">
-                <Image src={c.image} alt={c.name} fill className="object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0f] via-transparent to-transparent" />
-
-                {/* Availability badge */}
-                <div className={cn(
-                  'absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full',
-                  c.available ? 'bg-emerald-400/10 border border-emerald-400/30' : 'bg-red-400/10 border border-red-400/30'
-                )}>
-                  {c.available
-                    ? <CheckCircle2 size={11} className="text-emerald-400" />
-                    : <XCircle size={11} className="text-red-400" />}
-                  <span className={cn('text-[11px] font-bold', c.available ? 'text-emerald-400' : 'text-red-400')}>
-                    {c.available ? 'Available' : 'Unavailable'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-4">
-                <div className="flex items-start justify-between mb-3">
-                  <div>
-                    <h3 className="text-lg font-black text-white">{c.name}</h3>
-                    <p className="text-xs text-muted-foreground">{c.model} · {c.condition}</p>
-                  </div>
-                </div>
-
-                {/* Features */}
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {c.features.map((f) => (
-                    <span key={f} className="text-[10px] px-2.5 py-1 rounded-full bg-[var(--surface-3)] text-muted-foreground">{f}</span>
-                  ))}
-                </div>
-
-                {/* Pricing */}
-                <div className="grid grid-cols-2 gap-2 mb-4">
-                  <div className="glass rounded-xl p-3">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Clock size={12} className="text-[var(--blue)]" />
-                      <span className="text-[10px] text-muted-foreground">Per Hour</span>
-                    </div>
-                    <p className="text-sm font-black text-white">{c.pricePerHour.toLocaleString()} <span className="text-[10px] font-normal text-muted-foreground">TL</span></p>
-                  </div>
-                  <div className="glass rounded-xl p-3">
-                    <div className="flex items-center gap-1.5 mb-1">
-                      <Calendar size={12} className="text-[var(--blue)]" />
-                      <span className="text-[10px] text-muted-foreground">Per Day</span>
-                    </div>
-                    <p className="text-sm font-black text-white">{c.pricePerDay.toLocaleString()} <span className="text-[10px] font-normal text-muted-foreground">TL</span></p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-1.5">
-                    <Calculator size={12} className="text-muted-foreground" />
-                    <span className="text-[11px] text-muted-foreground">Deposit: {c.deposit.toLocaleString()} TL (refundable)</span>
-                  </div>
-                </div>
-
-                <motion.button
-                  whileTap={{ scale: 0.97 }}
-                  disabled={!c.available}
-                  onClick={() => c.available && setSelectedConsole(c)}
-                  className={cn(
-                    'w-full py-3 rounded-xl font-bold text-sm transition-all',
-                    c.available
-                      ? 'bg-[var(--blue)] text-[#050505] glow-blue'
-                      : 'bg-[var(--surface-3)] text-muted-foreground cursor-not-allowed'
-                  )}
+        {loading ? (
+          <div className="flex items-center justify-center py-24">
+            <Loader2 className="w-8 h-8 animate-spin text-[var(--blue)]" />
+          </div>
+        ) : consoles.length === 0 ? (
+          <div className="text-center py-24 text-muted-foreground text-sm">
+            No consoles available for rent at the moment
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {consoles.map((c, i) => {
+              const isAvailable = c.available ?? false
+              const features = c.features || []
+              return (
+                <motion.div
+                  key={c.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.1 }}
+                  className="glass rounded-3xl overflow-hidden card-hover"
                 >
-                  {c.available ? 'Book Now' : 'Currently Unavailable'}
-                </motion.button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+                  {/* Console image */}
+                  <div className="relative h-48 bg-[var(--surface-2)]">
+                    {c.image && <Image src={c.image} alt={c.name} fill className="object-cover" />}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0d0d0f] via-transparent to-transparent" />
+
+                    {/* Availability badge */}
+                    <div className={cn(
+                      'absolute top-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full',
+                      isAvailable ? 'bg-emerald-400/10 border border-emerald-400/30' : 'bg-red-400/10 border border-red-400/30'
+                    )}>
+                      {isAvailable
+                        ? <CheckCircle2 size={11} className="text-emerald-400" />
+                        : <XCircle size={11} className="text-red-400" />}
+                      <span className={cn('text-[11px] font-bold', isAvailable ? 'text-emerald-400' : 'text-red-400')}>
+                        {isAvailable ? 'Available' : 'Unavailable'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <h3 className="text-lg font-black text-white">{c.name}</h3>
+                        <p className="text-xs text-muted-foreground">{c.model} · {c.condition}</p>
+                      </div>
+                    </div>
+
+                    {/* Features */}
+                    <div className="flex flex-wrap gap-1.5 mb-4">
+                      {features.map((f) => (
+                        <span key={f} className="text-[10px] px-2.5 py-1 rounded-full bg-[var(--surface-3)] text-muted-foreground">{f}</span>
+                      ))}
+                    </div>
+
+                    {/* Pricing */}
+                    <div className="grid grid-cols-2 gap-2 mb-4">
+                      <div className="glass rounded-xl p-3">
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <Clock size={12} className="text-[var(--blue)]" />
+                          <span className="text-[10px] text-muted-foreground">Per Hour</span>
+                        </div>
+                        <p className="text-sm font-black text-white">{c.pricePerHour.toLocaleString()} <span className="text-[10px] font-normal text-muted-foreground">TL</span></p>
+                      </div>
+                      <div className="glass rounded-xl p-3">
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <Calendar size={12} className="text-[var(--blue)]" />
+                          <span className="text-[10px] text-muted-foreground">Per Day</span>
+                        </div>
+                        <p className="text-sm font-black text-white">{c.pricePerDay.toLocaleString()} <span className="text-[10px] font-normal text-muted-foreground">TL</span></p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-1.5">
+                        <Calculator size={12} className="text-muted-foreground" />
+                        <span className="text-[11px] text-muted-foreground">Deposit: {c.deposit.toLocaleString()} TL (refundable)</span>
+                      </div>
+                    </div>
+
+                    <motion.button
+                      whileTap={{ scale: 0.97 }}
+                      disabled={!isAvailable}
+                      onClick={() => isAvailable && setSelectedConsole(c)}
+                      className={cn(
+                        'w-full py-3 rounded-xl font-bold text-sm transition-all',
+                        isAvailable
+                          ? 'bg-[var(--blue)] text-[#050505] glow-blue'
+                          : 'bg-[var(--surface-3)] text-muted-foreground cursor-not-allowed'
+                      )}
+                    >
+                      {isAvailable ? 'Book Now' : 'Currently Unavailable'}
+                    </motion.button>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       <AnimatePresence>
