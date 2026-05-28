@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { Gamepad2, Trophy, ShoppingBag, ChevronRight, Zap, Users, Star, Wrench } from 'lucide-react'
+import { Gamepad2, Trophy, ShoppingBag, ChevronRight, Zap, Users, Star } from 'lucide-react'
 import { PageShell } from '@/components/page-shell'
 import { LogoHeader } from '@/components/logo-header'
 import { rentalConsoles, tournaments, marketplaceItems, currentUser } from '@/lib/data'
@@ -19,13 +19,6 @@ const statusLabels: Record<string, string> = {
   upcoming: 'UPCOMING',
   full:     'FULL',
 }
-
-const quickActions = [
-  { label: 'Rent',     icon: Gamepad2,    href: '/rental',      color: 'text-[var(--blue)]', bg: 'bg-[var(--blue-dim)]' },
-  { label: 'Compete',  icon: Trophy,      href: '/tournaments', color: 'text-amber-400',      bg: 'bg-amber-400/10'      },
-  { label: 'Buy/Sell', icon: ShoppingBag, href: '/marketplace', color: 'text-purple-400',     bg: 'bg-purple-400/10'     },
-  { label: 'Repair',   icon: Wrench,      href: '/marketplace', color: 'text-emerald-400',    bg: 'bg-emerald-400/10'    },
-]
 
 export default function HomePage() {
   const availableConsoles  = rentalConsoles.filter((c) => c.available)
@@ -80,21 +73,6 @@ export default function HomePage() {
           </div>
         </motion.div>
 
-        {/* Quick actions */}
-        <div className="grid grid-cols-4 gap-2">
-          {quickActions.map(({ label, icon: Icon, href, color, bg }, i) => (
-            <motion.div key={label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}>
-              <Link href={href}>
-                <motion.div whileTap={{ scale: 0.92 }} className="flex flex-col items-center gap-2 py-3 glass rounded-2xl">
-                  <div className={cn('w-10 h-10 rounded-xl flex items-center justify-center', bg)}>
-                    <Icon size={18} className={color} />
-                  </div>
-                  <span className="text-[10px] font-semibold text-muted-foreground">{label}</span>
-                </motion.div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
         {/* Available Consoles Section */}
         <section>
           <div className="flex items-center justify-between mb-3">
@@ -133,7 +111,7 @@ export default function HomePage() {
                     <p className="text-[10px] text-muted-foreground">{console.model}</p>
                     <div className="mt-2 flex items-baseline gap-1">
                       <span className="text-sm font-bold text-[var(--blue)]">{console.pricePerHour}</span>
-                      <span className="text-[10px] text-muted-foreground">DZD/hr</span>
+                      <span className="text-[10px] text-muted-foreground">TL/hr</span>
                     </div>
                   </div>
                 </Link>
@@ -249,7 +227,7 @@ export default function HomePage() {
                     <p className="text-[10px] text-muted-foreground">{item.condition}</p>
                     <div className="mt-2 flex items-baseline gap-1">
                       <span className="text-sm font-bold text-[var(--blue)]">{item.price.toLocaleString()}</span>
-                      <span className="text-[10px] text-muted-foreground">DZD</span>
+                      <span className="text-[10px] text-muted-foreground">TL</span>
                     </div>
                   </div>
                 </Link>

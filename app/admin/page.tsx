@@ -4,19 +4,23 @@ import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowLeft, BarChart2, Trophy, Users, ShoppingBag, Plus, Edit2, Trash2, CheckCircle2, XCircle, Eye, Shield, QrCode } from 'lucide-react'
-import { tournaments, leaderboard, marketplaceItems } from '@/lib/data'
+import { ArrowLeft, BarChart2, Trophy, Users, ShoppingBag, Plus, Edit2, Trash2, CheckCircle2, XCircle, Eye, Shield, QrCode, Gamepad2 } from 'lucide-react'
+import { tournaments, leaderboard, marketplaceItems, rentalConsoles } from '@/lib/data'
 import { AnimatedCounter } from '@/components/animated-counter'
 import { cn } from '@/lib/utils'
 
-const sections = ['Overview', 'Tournaments', 'Players', 'Listings']
+const sections = ['Overview', 'Rentals', 'Tournaments', 'Players', 'Listings']
 
 export default function AdminPage() {
   const [activeSection, setActiveSection] = useState('Overview')
   const [listingApprovals, setListingApprovals] = useState<Record<string, boolean | null>>({})
+  const [consoleAvailability, setConsoleAvailability] = useState<Record<string, boolean>>(
+    Object.fromEntries(rentalConsoles.map((c) => [c.id, c.available]))
+  )
 
   const approve = (id: string) => setListingApprovals((prev) => ({ ...prev, [id]: true }))
   const reject = (id: string) => setListingApprovals((prev) => ({ ...prev, [id]: false }))
+  const toggleAvailability = (id: string) => setConsoleAvailability((prev) => ({ ...prev, [id]: !prev[id] }))
 
   return (
     <div className="min-h-screen bg-[#050505] grid-pattern pb-10">
@@ -72,7 +76,7 @@ export default function AdminPage() {
                     { label: 'Total Players', value: 1248, icon: Users, color: 'text-[var(--blue)]', bg: 'bg-[var(--blue-dim)]' },
                     { label: 'Active Tournaments', value: 3, icon: Trophy, color: 'text-amber-400', bg: 'bg-amber-400/10' },
                     { label: 'Marketplace Listings', value: marketplaceItems.length, icon: ShoppingBag, color: 'text-purple-400', bg: 'bg-purple-400/10' },
-                    { label: 'Monthly Revenue', value: 124500, icon: BarChart2, color: 'text-emerald-400', bg: 'bg-emerald-400/10', prefix: '', suffix: ' DZD' },
+                    { label: 'Monthly Revenue', value: 124500, icon: BarChart2, color: 'text-emerald-400', bg: 'bg-emerald-400/10', prefix: '', suffix: ' TL' },
                   ].map((s) => (
                     <div key={s.label} className="glass rounded-2xl p-4">
                       <div className="flex items-center justify-between mb-2">
@@ -135,6 +139,62 @@ export default function AdminPage() {
                     ))}
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* ──────────────────────────── RENTALS ──────────────────────────── */}
+            {activeSection === 'Rentals' && (
+              <div className="space-y-4">
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  className="w-full py-3 rounded-xl bg-[var(--blue)] text-[#050505] font-bold text-sm flex items-center justify-center gap-2"
+                >
+                  <Plus size={16} />
+                  Add Console
+                </motion.button>
+
+                {rentalConsoles.map((c) => {
+                  const isAvailable = consoleAvailability[c.id]
+                  return (
+                    <div key={c.id} className="glass rounded-2xl p-4">
+                      <div className="flex items-start gap-3">
+                        <div className="relative w-16 h-16 rounded-xl overflow-hidden shrink-0 bg-[var(--surface-2)]">
+                          <Image src={c.image} alt={c.name} fill className="object-contain p-1" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-white truncate">{c.name}</p>
+                          <p className="text-xs text-muted-foreground">{c.model} · {c.condition}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className="text-xs font-bold text-[var(--blue)]">{c.pricePerHour} TL/hr</span>
+                            <span className="text-[10px] text-muted-foreground">|</span>
+                            <span className="text-xs font-bold text-[var(--blue)]">{c.pricePerDay} TL/day</span>
+                          </div>
+                          <p className="text-[10px] text-muted-foreground mt-0.5">Deposit: {c.deposit} TL</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[var(--glass-border)]">
+                        <motion.button
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => toggleAvailability(c.id)}
+                          className={`flex-1 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                            isAvailable
+                              ? 'bg-emerald-400/10 border border-emerald-400/30 text-emerald-400'
+                              : 'bg-red-400/10 border border-red-400/30 text-red-400'
+                          }`}
+                        >
+                          {isAvailable ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
+                          {isAvailable ? '✅ Available' : '❌ Unavailable'}
+                        </motion.button>
+                        <button className="w-10 py-2.5 rounded-xl bg-[var(--blue-dim)] border border-[var(--blue)]/20 flex items-center justify-center">
+                          <Edit2 size={13} className="text-[var(--blue)]" />
+                        </button>
+                        <button className="w-10 py-2.5 rounded-xl bg-red-400/10 border border-red-400/20 flex items-center justify-center">
+                          <Trash2 size={13} className="text-red-400" />
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             )}
 

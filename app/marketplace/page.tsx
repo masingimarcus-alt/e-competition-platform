@@ -160,7 +160,7 @@ function SellForm({ onSuccess }: { onSuccess: () => void }) {
 
       {/* Price */}
       <div>
-        <label className="text-xs font-semibold text-white mb-2 block">Price (DZD)</label>
+        <label className="text-xs font-semibold text-white mb-2 block">Price (TL)</label>
         <input
           type="number"
           placeholder="45000"

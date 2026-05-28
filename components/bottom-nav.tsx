@@ -7,10 +7,10 @@ import { Home, Trophy, Wrench, ShoppingBag, Gamepad2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const navItems = [
-  { href: '/', icon: Home, label: 'Home' },
-  { href: '/rental', icon: Gamepad2, label: 'Rental' },
-  { href: '/tournaments', icon: Trophy, label: 'Compete' },
-  { href: '/marketplace', icon: ShoppingBag, label: 'Market' },
+  { href: '/',             icon: Home,        label: '🏠 Home'     },
+  { href: '/rental',       icon: Gamepad2,    label: '🎮 Rental'   },
+  { href: '/tournaments',  icon: Trophy,      label: '🏆 Compete'  },
+  { href: '/marketplace',  icon: ShoppingBag, label: '🛒 Market'   },
 ]
 
 export function BottomNav() {
