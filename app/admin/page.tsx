@@ -1,0 +1,245 @@
+'use client'
+
+import { useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowLeft, BarChart2, Trophy, Users, ShoppingBag, Plus, Edit2, Trash2, CheckCircle2, XCircle, Eye, Shield } from 'lucide-react'
+import { tournaments, leaderboard, marketplaceItems } from '@/lib/data'
+import { AnimatedCounter } from '@/components/animated-counter'
+import { cn } from '@/lib/utils'
+
+const sections = ['Overview', 'Tournaments', 'Players', 'Listings']
+
+export default function AdminPage() {
+  const [activeSection, setActiveSection] = useState('Overview')
+  const [listingApprovals, setListingApprovals] = useState<Record<string, boolean | null>>({})
+
+  const approve = (id: string) => setListingApprovals((prev) => ({ ...prev, [id]: true }))
+  const reject = (id: string) => setListingApprovals((prev) => ({ ...prev, [id]: false }))
+
+  return (
+    <div className="min-h-screen bg-[#050505] grid-pattern pb-10">
+      {/* Header */}
+      <div className="px-4 pt-14 pb-4">
+        <div className="flex items-center gap-3 mb-5">
+          <Link href="/">
+            <motion.div whileTap={{ scale: 0.9 }} className="w-10 h-10 rounded-xl glass flex items-center justify-center">
+              <ArrowLeft size={18} className="text-white" />
+            </motion.div>
+          </Link>
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-xl font-black text-white">Admin Panel</h1>
+              <Shield size={16} className="text-[var(--blue)]" />
+            </div>
+            <p className="text-[10px] text-muted-foreground">Role: Administrator</p>
+          </div>
+        </div>
+
+        {/* Section tabs */}
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {sections.map((s) => (
+            <motion.button
+              key={s}
+              whileTap={{ scale: 0.93 }}
+              onClick={() => setActiveSection(s)}
+              className={cn(
+                'shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold transition-all',
+                activeSection === s ? 'bg-[var(--blue)] text-[#050505]' : 'glass text-muted-foreground'
+              )}
+            >
+              {s}
+            </motion.button>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-4">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeSection}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            transition={{ duration: 0.2 }}
+          >
+            {/* ──────────────────────────── OVERVIEW ──────────────────────────── */}
+            {activeSection === 'Overview' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { label: 'Total Players', value: 1248, icon: Users, color: 'text-[var(--blue)]', bg: 'bg-[var(--blue-dim)]' },
+                    { label: 'Active Tournaments', value: 3, icon: Trophy, color: 'text-amber-400', bg: 'bg-amber-400/10' },
+                    { label: 'Marketplace Listings', value: marketplaceItems.length, icon: ShoppingBag, color: 'text-purple-400', bg: 'bg-purple-400/10' },
+                    { label: 'Monthly Revenue', value: 124500, icon: BarChart2, color: 'text-emerald-400', bg: 'bg-emerald-400/10', prefix: '', suffix: ' DZD' },
+                  ].map((s) => (
+                    <div key={s.label} className="glass rounded-2xl p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[10px] text-muted-foreground">{s.label}</span>
+                        <div className={`w-8 h-8 rounded-xl ${s.bg} flex items-center justify-center`}>
+                          <s.icon size={15} className={s.color} />
+                        </div>
+                      </div>
+                      <p className={`text-xl font-black ${s.color}`}>
+                        <AnimatedCounter target={s.value} suffix={s.suffix ?? ''} />
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Recent activity */}
+                <div className="glass rounded-2xl p-4">
+                  <h3 className="text-sm font-bold text-white mb-3">Recent Activity</h3>
+                  <div className="space-y-3">
+                    {[
+                      { action: 'New player registered', detail: 'GhostPlayer_X joined', time: '2 min ago', dot: 'bg-emerald-400' },
+                      { action: 'Marketplace listing submitted', detail: 'PS5 controller by Maestro99', time: '15 min ago', dot: 'bg-amber-400' },
+                      { action: 'Tournament registration', detail: '2 new players joined FIFA Cup', time: '1 hour ago', dot: 'bg-[var(--blue)]' },
+                      { action: 'Repair request submitted', detail: 'Xbox Series X — Power Issue', time: '3 hours ago', dot: 'bg-purple-400' },
+                    ].map((item, i) => (
+                      <div key={i} className="flex items-start gap-3">
+                        <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${item.dot}`} />
+                        <div className="flex-1">
+                          <p className="text-xs font-semibold text-white">{item.action}</p>
+                          <p className="text-[10px] text-muted-foreground">{item.detail} · {item.time}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ──────────────────────────── TOURNAMENTS ──────────────────────────── */}
+            {activeSection === 'Tournaments' && (
+              <div className="space-y-4">
+                <motion.button
+                  whileTap={{ scale: 0.97 }}
+                  className="w-full py-3 rounded-xl bg-[var(--blue)] text-[#050505] font-bold text-sm flex items-center justify-center gap-2"
+                >
+                  <Plus size={16} />
+                  Create Tournament
+                </motion.button>
+
+                {tournaments.map((t) => (
+                  <div key={t.id} className="glass rounded-2xl p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0">
+                        <Image src={t.cover} alt={t.name} fill className="object-cover" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-white truncate">{t.name}</p>
+                        <p className="text-xs text-muted-foreground">{t.registeredPlayers}/{t.maxPlayers} players · {t.prize}</p>
+                        <span className={cn(
+                          'text-[10px] font-semibold capitalize px-2 py-0.5 rounded-full mt-1 inline-block',
+                          t.status === 'live' ? 'bg-red-400/10 text-red-400' : t.status === 'upcoming' ? 'bg-amber-400/10 text-amber-400' : 'bg-[var(--surface-3)] text-muted-foreground'
+                        )}>
+                          {t.status}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 mt-3 pt-3 border-t border-[var(--glass-border)]">
+                      <Link href={`/tournaments/${t.id}`} className="flex-1">
+                        <button className="w-full py-2 rounded-xl glass text-xs font-semibold text-muted-foreground flex items-center justify-center gap-1.5">
+                          <Eye size={13} /> View
+                        </button>
+                      </Link>
+                      <button className="flex-1 py-2 rounded-xl bg-[var(--blue-dim)] border border-[var(--blue)]/20 text-xs font-semibold text-[var(--blue)] flex items-center justify-center gap-1.5">
+                        <Edit2 size={13} /> Edit
+                      </button>
+                      <button className="w-10 py-2 rounded-xl bg-red-400/10 border border-red-400/20 flex items-center justify-center">
+                        <Trash2 size={13} className="text-red-400" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* ──────────────────────────── PLAYERS ──────────────────────────── */}
+            {activeSection === 'Players' && (
+              <div className="space-y-2">
+                {leaderboard.map((p, i) => (
+                  <motion.div
+                    key={p.userId}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.04 }}
+                    className="glass rounded-xl p-3 flex items-center gap-3"
+                  >
+                    <div className="w-10 h-10 rounded-xl overflow-hidden border border-[var(--glass-border)]">
+                      <Image src={p.avatar} alt={p.username} width={40} height={40} className="object-cover w-full h-full" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-bold text-white truncate">{p.username}</p>
+                      <p className="text-[10px] text-muted-foreground">Lv.{p.level} · {p.wins} wins · {p.country}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button className="w-8 h-8 rounded-lg bg-[var(--blue-dim)] flex items-center justify-center">
+                        <Eye size={13} className="text-[var(--blue)]" />
+                      </button>
+                      <button className="w-8 h-8 rounded-lg bg-red-400/10 flex items-center justify-center">
+                        <XCircle size={13} className="text-red-400" />
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            )}
+
+            {/* ──────────────────────────── LISTINGS ──────────────────────────── */}
+            {activeSection === 'Listings' && (
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground mb-2">Pending marketplace approval</p>
+                {marketplaceItems.map((item) => {
+                  const status = listingApprovals[item.id]
+                  return (
+                    <div key={item.id} className="glass rounded-2xl p-4">
+                      <div className="flex items-start gap-3 mb-3">
+                        <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0 bg-[var(--surface-2)]">
+                          <Image src={item.image} alt={item.name} fill className="object-cover" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-white truncate">{item.name}</p>
+                          <p className="text-xs text-muted-foreground">{item.condition} · {item.price.toLocaleString()} {item.currency}</p>
+                          <p className="text-[10px] text-muted-foreground">Seller: {item.seller.username}</p>
+                        </div>
+                      </div>
+
+                      {status === undefined ? (
+                        <div className="flex gap-2">
+                          <motion.button
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => approve(item.id)}
+                            className="flex-1 py-2.5 rounded-xl bg-emerald-400/10 border border-emerald-400/30 text-xs font-bold text-emerald-400 flex items-center justify-center gap-1.5"
+                          >
+                            <CheckCircle2 size={13} /> Approve
+                          </motion.button>
+                          <motion.button
+                            whileTap={{ scale: 0.95 }}
+                            onClick={() => reject(item.id)}
+                            className="flex-1 py-2.5 rounded-xl bg-red-400/10 border border-red-400/30 text-xs font-bold text-red-400 flex items-center justify-center gap-1.5"
+                          >
+                            <XCircle size={13} /> Reject
+                          </motion.button>
+                        </div>
+                      ) : (
+                        <div className={cn(
+                          'py-2 rounded-xl text-xs font-bold text-center',
+                          status ? 'bg-emerald-400/10 text-emerald-400' : 'bg-red-400/10 text-red-400'
+                        )}>
+                          {status ? 'Approved' : 'Rejected'}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  )
+}
