@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Clock, Calendar, CheckCircle2, XCircle, Calculator, Minus, Plus } from 'lucide-react'
+import { Clock, Calendar, CheckCircle2, XCircle, Calculator, Minus, Plus, MapPin, Truck, Store } from 'lucide-react'
 import { PageShell } from '@/components/page-shell'
 import { rentalConsoles } from '@/lib/data'
 import { cn } from '@/lib/utils'
@@ -13,10 +13,58 @@ type Console = typeof rentalConsoles[0]
 function RentalModal({ console: c, onClose }: { console: Console; onClose: () => void }) {
   const [hours, setHours] = useState(2)
   const [unit, setUnit] = useState<'hours' | 'days'>('hours')
+  const [deliveryOption, setDeliveryOption] = useState<'pickup' | 'delivery'>('pickup')
+  const [address, setAddress] = useState('')
+  const [booked, setBooked] = useState(false)
 
   const duration = unit === 'hours' ? hours : hours
   const price = unit === 'hours' ? c.pricePerHour * duration : c.pricePerDay * duration
-  const total = price + c.deposit
+  const deliveryFee = deliveryOption === 'delivery' ? 500 : 0
+  const total = price + c.deposit + deliveryFee
+
+  if (booked) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end"
+      >
+        <motion.div
+          initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
+          transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+          className="w-full glass border-t border-[var(--glass-border)] rounded-t-3xl p-8 pb-12 text-center"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <CheckCircle2 size={52} className="text-emerald-400 mx-auto mb-4" />
+          <h3 className="text-xl font-black text-white mb-2">Booking Confirmed!</h3>
+          <p className="text-xs text-muted-foreground leading-relaxed mb-6">
+            Your <strong className="text-white">{c.name}</strong> rental has been confirmed for{' '}
+            <strong className="text-white">{hours} {unit}</strong>.{' '}
+            {deliveryOption === 'delivery' ? 'It will be delivered to your address.' : 'Please pick it up at our store.'}
+          </p>
+          <div className="glass rounded-2xl p-4 text-left space-y-2.5 mb-6">
+            {[
+              { label: 'Console',   value: `${c.name} — ${c.model}` },
+              { label: 'Duration',  value: `${hours} ${unit}` },
+              { label: 'Option',    value: deliveryOption === 'pickup' ? 'Store pickup' : 'Home delivery' },
+              { label: 'Rental',    value: `${price.toLocaleString()} DZD` },
+              { label: 'Deposit',   value: `${c.deposit.toLocaleString()} DZD` },
+              { label: 'Total',     value: `${total.toLocaleString()} DZD` },
+            ].map(({ label, value }) => (
+              <div key={label} className="flex justify-between">
+                <span className="text-xs text-muted-foreground">{label}</span>
+                <span className="text-xs font-bold text-white">{value}</span>
+              </div>
+            ))}
+          </div>
+          <motion.button whileTap={{ scale: 0.97 }} onClick={onClose}
+            className="w-full py-4 rounded-2xl bg-[var(--blue)] text-[#050505] font-bold text-sm"
+          >
+            Done
+          </motion.button>
+        </motion.div>
+      </motion.div>
+    )
+  }
 
   return (
     <motion.div
@@ -31,7 +79,7 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
         transition={{ type: 'spring', damping: 28, stiffness: 280 }}
-        className="w-full glass border-t border-[var(--glass-border)] rounded-t-3xl p-5 pb-10"
+        className="w-full glass border-t border-[var(--glass-border)] rounded-t-3xl p-5 pb-10 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 rounded-full bg-[var(--surface-3)] mx-auto mb-5" />
@@ -79,7 +127,7 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
         </div>
 
         {/* Summary */}
-        <div className="glass rounded-xl p-4 mb-5 space-y-2">
+        <div className="glass rounded-xl p-4 mb-4 space-y-2">
           <div className="flex justify-between">
             <span className="text-xs text-muted-foreground">Rental ({hours} {unit})</span>
             <span className="text-xs font-semibold text-white">{price.toLocaleString()} DZD</span>
@@ -88,6 +136,12 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
             <span className="text-xs text-muted-foreground">Deposit (refundable)</span>
             <span className="text-xs font-semibold text-white">{c.deposit.toLocaleString()} DZD</span>
           </div>
+          {deliveryOption === 'delivery' && (
+            <div className="flex justify-between">
+              <span className="text-xs text-muted-foreground">Delivery fee</span>
+              <span className="text-xs font-semibold text-white">500 DZD</span>
+            </div>
+          )}
           <div className="h-px bg-[var(--glass-border)]" />
           <div className="flex justify-between">
             <span className="text-sm font-bold text-white">Total</span>
@@ -95,9 +149,53 @@ function RentalModal({ console: c, onClose }: { console: Console; onClose: () =>
           </div>
         </div>
 
+        {/* Delivery option */}
+        <p className="text-xs font-bold text-white mb-2">Delivery Option</p>
+        <div className="grid grid-cols-2 gap-2 mb-4">
+          {([
+            { value: 'pickup',   icon: Store, label: 'Store Pickup', sub: 'No delivery fee' },
+            { value: 'delivery', icon: Truck, label: 'Home Delivery', sub: '+500 DZD' },
+          ] as const).map(({ value, icon: Icon, label, sub }) => (
+            <motion.button key={value} type="button" whileTap={{ scale: 0.95 }}
+              onClick={() => setDeliveryOption(value)}
+              className={cn('flex flex-col items-center gap-2 p-3 rounded-xl transition-all',
+                deliveryOption === value
+                  ? 'bg-[var(--blue-dim)] border border-[var(--blue)]/40'
+                  : 'glass border border-transparent'
+              )}
+            >
+              <Icon size={18} className={deliveryOption === value ? 'text-[var(--blue)]' : 'text-muted-foreground'} />
+              <div className="text-center">
+                <p className={cn('text-xs font-bold', deliveryOption === value ? 'text-[var(--blue)]' : 'text-white')}>{label}</p>
+                <p className="text-[10px] text-muted-foreground">{sub}</p>
+              </div>
+            </motion.button>
+          ))}
+        </div>
+
+        {/* Address (delivery only) */}
+        {deliveryOption === 'delivery' && (
+          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mb-4">
+            <p className="text-xs font-bold text-white mb-2">Delivery Address</p>
+            <div className="relative">
+              <MapPin size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input type="text" placeholder="Enter your full address"
+                value={address} onChange={(e) => setAddress(e.target.value)}
+                className="w-full glass rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder:text-muted-foreground focus:outline-none border border-transparent focus:border-[var(--blue)]/50 transition-colors"
+              />
+            </div>
+          </motion.div>
+        )}
+
         <motion.button
           whileTap={{ scale: 0.97 }}
-          className="w-full py-4 rounded-2xl bg-[var(--blue)] text-[#050505] font-bold text-sm glow-blue"
+          onClick={() => setBooked(true)}
+          disabled={deliveryOption === 'delivery' && !address.trim()}
+          className={cn('w-full py-4 rounded-2xl font-bold text-sm transition-all',
+            deliveryOption === 'pickup' || address.trim()
+              ? 'bg-[var(--blue)] text-[#050505] glow-blue'
+              : 'bg-[var(--surface-3)] text-muted-foreground cursor-not-allowed'
+          )}
         >
           Book Now
         </motion.button>
