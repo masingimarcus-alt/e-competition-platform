@@ -202,7 +202,7 @@ function LeaderboardTab() {
               <span className="text-xs font-black text-slate-300">2</span>
             </div>
             <p className="text-xs font-bold text-white truncate">{top3[1].username}</p>
-            <p className={`text-sm font-black mt-1 ${trophyColors[1].text}`}>{top3[1].points)}</p>
+            <p className={`text-sm font-black mt-1 ${trophyColors[1].text}`}>{top3[1].points}</p>
             <p className="text-[10px] text-muted-foreground">{top3[1].wins} wins</p>
           </motion.div>
 
@@ -220,7 +220,7 @@ function LeaderboardTab() {
               <span className="text-xs font-black text-amber-300">1</span>
             </div>
             <p className="text-xs font-bold text-white truncate">{top3[0].username}</p>
-            <p className={`text-base font-black mt-1 ${trophyColors[0].text}`}>{top3[0].points)}</p>
+            <p className={`text-base font-black mt-1 ${trophyColors[0].text}`}>{top3[0].points}</p>
             <p className="text-[10px] text-muted-foreground">{top3[0].wins} wins</p>
           </motion.div>
 
@@ -236,7 +236,7 @@ function LeaderboardTab() {
               <span className="text-xs font-black text-orange-400">3</span>
             </div>
             <p className="text-xs font-bold text-white truncate">{top3[2].username}</p>
-            <p className={`text-sm font-black mt-1 ${trophyColors[2].text}`}>{top3[2].points)}</p>
+            <p className={`text-sm font-black mt-1 ${trophyColors[2].text}`}>{top3[2].points}</p>
             <p className="text-[10px] text-muted-foreground">{top3[2].wins} wins</p>
           </motion.div>
         </div>
@@ -277,7 +277,7 @@ function LeaderboardTab() {
               <div className="flex items-center gap-2">
                 <TrendIcon size={13} className={trendColor} />
                 <div className="text-right">
-                  <p className="text-sm font-black text-white">{ formatNumber(player.points) }}</p>
+                  <p className="text-sm font-black text-white">{ formatNumber(player.points) }</p>
                   <p className="text-[10px] text-muted-foreground">pts</p>
                 </div>
               </div>
