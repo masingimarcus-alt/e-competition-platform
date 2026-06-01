@@ -1,8 +1,5 @@
 import { pgTable, text, timestamp, boolean, integer } from 'drizzle-orm/pg-core'
 
-// --- Better Auth required tables -------------------------------------------
-// Column names are camelCase to match Better Auth's defaults. Do not rename.
-
 export const user = pgTable('user', {
   id: text('id').primaryKey(),
   name: text('name'),
@@ -19,6 +16,8 @@ export const session = pgTable('session', {
   token: text('token').notNull().unique(),
   createdAt: timestamp('createdAt').defaultNow(),
   updatedAt: timestamp('updatedAt').defaultNow(),
+  ipAddress: text('ipAddress'),
+  userAgent: text('userAgent'),
   userId: text('userId')
     .notNull()
     .references(() => user.id, { onDelete: 'cascade' }),
@@ -48,8 +47,6 @@ export const verification = pgTable('verification', {
   createdAt: timestamp('createdAt').defaultNow(),
   updatedAt: timestamp('updatedAt').defaultNow(),
 })
-
-// --- App tables ------------------------------------------------------------
 
 export const rentalConsole = pgTable('rental_console', {
   id: text('id').primaryKey(),
